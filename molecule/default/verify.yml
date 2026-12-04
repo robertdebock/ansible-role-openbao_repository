@@ -1,15 +1,19 @@
 ---
-# Install OpenBao without a version and check that it came from the upstream
-# repository, also where the distribution ships its own build (Fedora).
+# Install an exact OpenBao version, as robertdebock.openbao does, and check that
+# it came from the upstream repository. Fedora 45 has 2.6.2 in both its own
+# repository and upstream; apt must still honour an exact version with the pin.
 - name: Verify
   hosts: all
   become: true
   gather_facts: true
 
+  vars:
+    verify_version: "2.6.2"
+
   tasks:
-    - name: Install OpenBao
+    - name: Install OpenBao {{ verify_version }}
       ansible.builtin.package:
-        name: openbao
+        name: "{{ 'openbao=' if ansible_facts['pkg_mgr'] == 'apt' else 'openbao-' }}{{ verify_version }}"
         state: present
 
     - name: Check that bao runs
@@ -46,7 +50,7 @@
       ansible.builtin.assert:
         that:
           # The installed version (***) has the pinned priority and comes from upstream.
-          - verify_apt_policy.stdout is regex('^ \\*\\*\\* \\S+ 1001$', multiline=True)
+          - verify_apt_policy.stdout is regex('^ \\*\\*\\* \\S+ 990$', multiline=True)
           - verify_apt_policy.stdout is search('https://pkgs.openbao.org/deb stable')
         fail_msg: "{{ verify_apt_policy.stdout }}"
         quiet: true

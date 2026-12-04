@@ -28,11 +28,13 @@
   ansible.builtin.copy:
     content: |
       # Managed by Ansible (robertdebock.openbao_repository).
-      # Always install OpenBao from the upstream repository, also over a newer
-      # or already installed distribution package.
-      Package: openbao
+      # Prefer packages from the upstream OpenBao repository over distribution
+      # packages (priority 500). A general pin (Package: *) below 1000, so that
+      # installing an exact version (apt install openbao=2.6.2, or Ansible's apt
+      # module, which pins the requested version at 1001) still works.
+      Package: *
       Pin: origin pkgs.openbao.org
-      Pin-Priority: 1001
+      Pin-Priority: 990
     dest: /etc/apt/preferences.d/openbao.pref
     owner: root
     group: root
