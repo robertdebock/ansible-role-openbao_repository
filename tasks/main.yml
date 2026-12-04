@@ -1,0 +1,14 @@
+---
+# tasks file for openbao_repository
+
+- name: Configure the repository (rpm)
+  ansible.builtin.import_tasks:
+    file: repository_rpm.yml
+  when:
+    - ansible_facts['pkg_mgr'] in [ "dnf", "dnf5", "yum" ]
+
+- name: Configure the repository (apt)
+  ansible.builtin.import_tasks:
+    file: repository_apt.yml
+  when:
+    - ansible_facts['pkg_mgr'] == "apt"

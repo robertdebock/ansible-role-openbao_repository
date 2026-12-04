@@ -1,0 +1,47 @@
+---
+- name: repository_apt | Install the requirements of deb822_repository
+  ansible.builtin.package:
+    name:
+      - ca-certificates
+      - python3-debian
+    state: present
+
+# Earlier versions of robertdebock.openbao wrote a one-line source with another
+# keyring; apt refuses the same source with two Signed-By values.
+- name: repository_apt | Remove the one-line OpenBao source
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/openbao.list
+    state: absent
+
+- name: repository_apt | Add the OpenBao repository
+  ansible.builtin.deb822_repository:
+    name: openbao
+    types: deb
+    uris: "{{ openbao_repository_deb_uri }}"
+    suites: stable
+    components: main
+    signed_by: "{{ openbao_repository_gpg_key_url }}"
+    state: present
+  register: openbao_repository_deb822
+
+- name: repository_apt | Prefer the OpenBao repository for OpenBao
+  ansible.builtin.copy:
+    content: |
+      # Managed by Ansible (robertdebock.openbao_repository).
+      # Always install OpenBao from the upstream repository, also over a newer
+      # or already installed distribution package.
+      Package: openbao
+      Pin: origin pkgs.openbao.org
+      Pin-Priority: 1001
+    dest: /etc/apt/preferences.d/openbao.pref
+    owner: root
+    group: root
+    mode: "0644"
+
+# Not a handler: the next role (robertdebock.openbao) installs from this
+# repository in the same play, before handlers run.
+- name: repository_apt | Update the apt cache  # noqa: no-handler
+  ansible.builtin.apt:
+    update_cache: true
+  when:
+    - openbao_repository_deb822 is changed

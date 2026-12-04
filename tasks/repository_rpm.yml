@@ -1,0 +1,16 @@
+---
+- name: repository_rpm | Import the OpenBao GPG key
+  ansible.builtin.rpm_key:
+    key: "{{ openbao_repository_gpg_key_url }}"
+    state: present
+
+- name: repository_rpm | Add the OpenBao repository
+  ansible.builtin.yum_repository:
+    name: openbao
+    description: OpenBao
+    baseurl: "{{ openbao_repository_rpm_baseurl }}"
+    gpgcheck: true
+    gpgkey: "{{ openbao_repository_gpg_key_url }}"
+    # The lowest number wins (default 99): dnf never picks the distribution's own
+    # openbao build (Fedora ships one), also not on a later upgrade.
+    priority: 1

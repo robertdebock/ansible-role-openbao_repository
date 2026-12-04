@@ -1,0 +1,54 @@
+---
+# Install OpenBao without a version and check that it came from the upstream
+# repository, also where the distribution ships its own build (Fedora).
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install OpenBao
+      ansible.builtin.package:
+        name: openbao
+        state: present
+
+    - name: Check that bao runs
+      ansible.builtin.command:
+        cmd: bao version
+      changed_when: false
+
+    - name: Read where OpenBao was installed from (rpm)
+      ansible.builtin.command:
+        cmd: dnf info --installed openbao
+      register: verify_dnf_info
+      changed_when: false
+      when:
+        - ansible_facts['pkg_mgr'] in [ "dnf", "dnf5", "yum" ]
+
+    - name: Check that OpenBao came from the OpenBao repository (rpm)
+      ansible.builtin.assert:
+        that:
+          - verify_dnf_info.stdout is regex('From repo(sitory)?\\s*:\\s*openbao\\s*$', multiline=True)
+        fail_msg: "{{ verify_dnf_info.stdout }}"
+        quiet: true
+      when:
+        - ansible_facts['pkg_mgr'] in [ "dnf", "dnf5", "yum" ]
+
+    - name: Read the apt policy for OpenBao
+      ansible.builtin.command:
+        cmd: apt-cache policy openbao
+      register: verify_apt_policy
+      changed_when: false
+      when:
+        - ansible_facts['pkg_mgr'] == "apt"
+
+    - name: Check that the OpenBao repository is pinned (apt)
+      ansible.builtin.assert:
+        that:
+          # The installed version (***) has the pinned priority and comes from upstream.
+          - verify_apt_policy.stdout is regex('^ \\*\\*\\* \\S+ 1001$', multiline=True)
+          - verify_apt_policy.stdout is search('https://pkgs.openbao.org/deb stable')
+        fail_msg: "{{ verify_apt_policy.stdout }}"
+        quiet: true
+      when:
+        - ansible_facts['pkg_mgr'] == "apt"

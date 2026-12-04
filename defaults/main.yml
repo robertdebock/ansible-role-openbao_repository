@@ -1,0 +1,5 @@
+---
+# defaults file for openbao_repository
+
+# This role has no variables: it always installs the upstream repository
+# (https://pkgs.openbao.org) and prefers it over distribution packages.

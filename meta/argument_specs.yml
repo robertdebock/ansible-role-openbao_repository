@@ -1,0 +1,9 @@
+---
+argument_specs:
+  main:
+    short_description: "Install the upstream OpenBao package repository."
+    description: >
+      Install the upstream OpenBao package repository (https://pkgs.openbao.org) and prefer it over
+      the distribution's own OpenBao packages, so that installs and upgrades always use upstream packages.
+    author: Robert de Bock
+    options: {}

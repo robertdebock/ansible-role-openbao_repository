@@ -1,0 +1,8 @@
+---
+#
+# Ansible managed
+#
+repository:
+  description: Install the upstream OpenBao package repository and prefer it over distribution packages.
+  homepage: https://robertdebock.nl/
+  topics: openbao, repository, security, system, ansible, molecule, playbook
