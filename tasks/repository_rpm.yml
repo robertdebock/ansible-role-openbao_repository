@@ -3,6 +3,16 @@
   ansible.builtin.rpm_key:
     key: "{{ openbao_repository_gpg_key_url }}"
     state: present
+  when:
+    - ansible_facts['distribution_major_version'] | int < 10
+
+# EL 10 has OpenPGP v6 keys in its rpm database, which make the gpg based rpm_key module fail.
+- name: repository_rpm | Import the OpenBao GPG key (EL 10)  # noqa command-instead-of-module
+  ansible.builtin.command:
+    cmd: "rpm --import {{ openbao_repository_gpg_key_url }}"
+  changed_when: false
+  when:
+    - ansible_facts['distribution_major_version'] | int >= 10
 
 - name: repository_rpm | Add the OpenBao repository
   ansible.builtin.yum_repository:
